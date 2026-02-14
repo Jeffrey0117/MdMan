@@ -3,7 +3,9 @@ import { useAppStore } from '../../stores/appStore'
 import { TabBar } from '../TabBar/TabBar'
 import { SourceEditor } from '../Editor/SourceEditor'
 import { SplitEditor } from '../Editor/SplitEditor'
+import { WysiwygEditor } from '../Editor/WysiwygEditor'
 import { MarkdownPreview } from '../Editor/MarkdownPreview'
+import { EditorModeToggle } from '../Editor/EditorModeToggle'
 
 export function EditorArea(): JSX.Element {
   const { state, dispatch } = useAppStore()
@@ -111,7 +113,13 @@ export function EditorArea(): JSX.Element {
             />
           )
         case 'wysiwyg':
-          return <MarkdownPreview content={content} basePath={basePath} />
+          return (
+            <WysiwygEditor
+              content={content}
+              onChange={handleChange}
+              onSave={handleSave}
+            />
+          )
         default:
           return null
       }
@@ -129,7 +137,16 @@ export function EditorArea(): JSX.Element {
 
   return (
     <div className="flex flex-col h-full bg-gray-900">
-      {activeGroup && <TabBar group={activeGroup} />}
+      <div className="flex items-center">
+        <div className="flex-1 min-w-0">
+          {activeGroup && <TabBar group={activeGroup} />}
+        </div>
+        {activeTab?.type === 'markdown' && (
+          <div className="px-2">
+            <EditorModeToggle />
+          </div>
+        )}
+      </div>
       <div className="flex-1 overflow-hidden">{renderContent()}</div>
     </div>
   )

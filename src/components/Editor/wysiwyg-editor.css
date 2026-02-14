@@ -1,0 +1,47 @@
+.wysiwyg-editor .milkdown {
+  padding: 16px 24px;
+  min-height: 100%;
+}
+
+.wysiwyg-editor .milkdown .editor {
+  outline: none;
+  min-height: 100%;
+}
+
+.wysiwyg-editor .milkdown h1 {
+  font-size: 2em;
+  font-weight: 700;
+  margin: 0.67em 0;
+}
+
+.wysiwyg-editor .milkdown h2 {
+  font-size: 1.5em;
+  font-weight: 600;
+  margin: 0.83em 0;
+}
+
+.wysiwyg-editor .milkdown h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  margin: 1em 0;
+}
+
+.wysiwyg-editor .milkdown code {
+  background: #2d2d44;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-size: 85%;
+}
+
+.wysiwyg-editor .milkdown pre {
+  background: #1e1e3a;
+  padding: 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.wysiwyg-editor .milkdown blockquote {
+  border-left: 4px solid #444;
+  padding: 0 16px;
+  color: #999;
+}
