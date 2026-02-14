@@ -24,6 +24,10 @@ export function TabBar({ group }: TabBarProps): JSX.Element {
     }
   }, [dispatch, group.id])
 
+  const handleSplitRight = useCallback(() => {
+    dispatch({ type: 'ADD_SPLIT_GROUP' })
+  }, [dispatch])
+
   if (group.tabs.length === 0) return <div className="h-9 bg-gray-800 border-b border-gray-700" />
 
   return (
@@ -54,6 +58,13 @@ export function TabBar({ group }: TabBarProps): JSX.Element {
           </div>
         )
       })}
+      <button
+        onClick={handleSplitRight}
+        className="flex-shrink-0 px-2 py-1.5 text-gray-500 hover:text-gray-300 text-xs"
+        title="Split editor"
+      >
+        {'\u29C9'}
+      </button>
     </div>
   )
 }
