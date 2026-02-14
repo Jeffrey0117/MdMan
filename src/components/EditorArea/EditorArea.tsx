@@ -6,6 +6,8 @@ import { SplitEditor } from '../Editor/SplitEditor'
 import { WysiwygEditor } from '../Editor/WysiwygEditor'
 import { MarkdownPreview } from '../Editor/MarkdownPreview'
 import { EditorModeToggle } from '../Editor/EditorModeToggle'
+import { ImageViewer } from '../Viewers/ImageViewer'
+import { VideoPlayer } from '../Viewers/VideoPlayer'
 
 export function EditorArea(): JSX.Element {
   const { state, dispatch } = useAppStore()
@@ -125,7 +127,15 @@ export function EditorArea(): JSX.Element {
       }
     }
 
-    // For non-markdown files, show file info
+    if (activeTab.type === 'image') {
+      return <ImageViewer filePath={activeTab.filePath} />
+    }
+
+    if (activeTab.type === 'video') {
+      return <VideoPlayer filePath={activeTab.filePath} />
+    }
+
+    // For other non-markdown files, show file info
     return (
       <div className="flex-1 flex items-center justify-center text-gray-500">
         <span>
