@@ -103,6 +103,7 @@ export function EditorArea(): JSX.Element {
               content={content}
               onChange={handleChange}
               onSave={handleSave}
+              filePath={activeTab.filePath}
             />
           )
         case 'split':
@@ -112,6 +113,7 @@ export function EditorArea(): JSX.Element {
               onChange={handleChange}
               onSave={handleSave}
               basePath={basePath}
+              filePath={activeTab.filePath}
             />
           )
         case 'wysiwyg':

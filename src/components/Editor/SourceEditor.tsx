@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useCallback } from 'react'
 import { EditorState } from '@codemirror/state'
 import {
   EditorView,
@@ -21,6 +21,14 @@ interface SourceEditorProps {
   content: string
   onChange: (content: string) => void
   onSave?: () => void
+  filePath?: string
+}
+
+const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'svg']
+
+function isImageFile(fileName: string): boolean {
+  const ext = fileName.split('.').pop()?.toLowerCase() ?? ''
+  return IMAGE_EXTENSIONS.includes(ext)
 }
 
 const darkTheme = EditorView.theme(
@@ -62,15 +70,75 @@ const darkTheme = EditorView.theme(
 export function SourceEditor({
   content,
   onChange,
-  onSave
+  onSave,
+  filePath
 }: SourceEditorProps): JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
   const onSaveRef = useRef(onSave)
+  const filePathRef = useRef(filePath)
 
   onChangeRef.current = onChange
   onSaveRef.current = onSave
+  filePathRef.current = filePath
+
+  const insertImageAtCursor = useCallback((relativePath: string) => {
+    const view = viewRef.current
+    if (view) {
+      const pos = view.state.selection.main.head
+      view.dispatch({
+        changes: { from: pos, insert: `![](${relativePath})\n` }
+      })
+    }
+  }, [])
+
+  const handleImageFile = useCallback(
+    async (file: File) => {
+      const currentFilePath = filePathRef.current
+      if (!currentFilePath) return
+      if (!isImageFile(file.name)) return
+
+      const droppedPath = (file as File & { path?: string }).path
+      if (!droppedPath) return
+
+      try {
+        const relativePath = await window.api.copyImage(droppedPath, currentFilePath)
+        insertImageAtCursor(relativePath)
+      } catch {
+        // Image copy failed
+      }
+    },
+    [insertImageAtCursor]
+  )
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      e.stopPropagation()
+      const file = e.dataTransfer.files[0]
+      if (file) {
+        handleImageFile(file)
+      }
+    },
+    [handleImageFile]
+  )
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+  }, [])
+
+  const handlePaste = useCallback(
+    (e: React.ClipboardEvent<HTMLDivElement>) => {
+      const file = e.clipboardData.files[0]
+      if (file && isImageFile(file.name)) {
+        e.preventDefault()
+        handleImageFile(file)
+      }
+    },
+    [handleImageFile]
+  )
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -135,5 +203,13 @@ export function SourceEditor({
     }
   }, [content])
 
-  return <div ref={containerRef} className="h-full overflow-hidden" />
+  return (
+    <div
+      ref={containerRef}
+      className="h-full overflow-hidden"
+      onDrop={handleDrop}
+      onDragOver={handleDragOver}
+      onPaste={handlePaste}
+    />
+  )
 }
