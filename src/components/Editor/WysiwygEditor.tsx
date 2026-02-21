@@ -6,7 +6,7 @@ import { history } from '@milkdown/kit/plugin/history'
 import { listener, listenerCtx } from '@milkdown/kit/plugin/listener'
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react'
 import { nord } from '@milkdown/theme-nord'
-import '@milkdown/theme-nord/style.css'
+import nordCss from '@milkdown/theme-nord/style.css?raw'
 import './wysiwyg-editor.css'
 
 interface WysiwygEditorProps {
@@ -59,6 +59,13 @@ export function WysiwygEditor({
   onChange,
   onSave
 }: WysiwygEditorProps): JSX.Element {
+  useEffect(() => {
+    const style = document.createElement('style')
+    style.textContent = nordCss
+    document.head.appendChild(style)
+    return () => { document.head.removeChild(style) }
+  }, [])
+
   return (
     <div className="h-full overflow-y-auto bg-gray-900 wysiwyg-editor">
       <MilkdownProvider>
